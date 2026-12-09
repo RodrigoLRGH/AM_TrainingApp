@@ -51,10 +51,27 @@ model User {
   pushToken      String?
   announcements  Announcement[]
 
+  // Sesiones de la web (cookie de refresco)
+  refreshTokens RefreshToken[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([instructorId])
+}
+
+// Token de refresco de la web. Solo se guarda el hash SHA-256, nunca el token.
+model RefreshToken {
+  id         String    @id @default(uuid())
+  tokenHash  String    @unique
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  replacedBy String?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
 }
 
 model Measurement {
